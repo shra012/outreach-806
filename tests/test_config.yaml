@@ -1,0 +1,19 @@
+# ------------------------------------------------------------------
+# Test configuration for integration tests
+# ------------------------------------------------------------------
+# These values are used by the test suite to verify filter application.
+# Each filter value should match a real Jobright filter option.
+
+role: "Senior Software Engineer"
+location: "San Jose"
+
+filters:
+  location: "San Jose"
+  company: "Google"
+  experience_level:
+    - "Senior Level"
+  job_type:
+    - "Full-time"
+  work_model:
+    - "Onsite"
+  date_posted: "Past 3 days"

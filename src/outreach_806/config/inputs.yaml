@@ -1,0 +1,28 @@
+# ------------------------------------------------------------------
+# Outreach crew input configuration
+# ------------------------------------------------------------------
+# Edit these values to customise the job search without touching code.
+# All keys here are interpolated into agent and task YAML configs.
+
+# Job search parameters
+role: "Senior Software Engineer"
+location: "San Jose, CA"
+
+# Structured filters matching the Jobright filter bar
+filters:
+  location: "San Jose, CA"
+  company: ""
+  experience_level:
+    - "Senior Level"
+  job_type:
+    - "Full-time"
+  work_model:
+    - "Onsite"
+    - "Remote anywhere in the US"
+  date_posted: "Past 3 days"
+
+# Resume
+master_resume_path: "knowledge/master_resume.md"
+
+# Notification
+user_whatsapp: "+1XXXXXXXXXX"

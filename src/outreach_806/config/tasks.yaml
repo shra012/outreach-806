@@ -1,0 +1,110 @@
+scrape_jobs_task:
+  description: >
+    Search job boards and career sites for roles matching:
+      - Role: {role}
+      - Location: {location}
+      - Filters: {filters}
+
+    For every matching job, extract:
+      1. Job title, company name, and direct link to the posting.
+      2. Key requirements and qualifications from the job description.
+      3. The recruiter or hiring manager contact — email address and/or
+         LinkedIn profile URL. If the contact is not publicly listed,
+         query the Orion chatbot to find it.
+
+    Output a structured JSON list of all matching jobs with their
+    contact information.
+  expected_output: >
+    A JSON array where each element contains: job_title, company,
+    job_url, requirements (list), contact_name, contact_email,
+    contact_linkedin.
+  agent: job_scraper
+
+tailor_resume_task:
+  description: >
+    For each job returned by the scraper, read the user's master resume
+    located at {master_resume_path} and the job's requirements. Produce
+    a tailored resume that:
+      - Highlights the most relevant skills and experience.
+      - Incorporates key keywords from the job description.
+      - Is formatted cleanly for ATS compatibility.
+      - Does NOT fabricate any experience or skills.
+
+    Focus on the current job being processed.
+  expected_output: >
+    A complete tailored resume in markdown format, ready for review
+    by the resume validator.
+  agent: resume_planner
+
+validate_resume_task:
+  description: >
+    Review the tailored resume produced by the Resume Planner against
+    the original job description. Evaluate:
+      1. Keyword coverage — does the resume contain the critical terms
+         from the JD?
+      2. ATS compatibility — clean formatting, no tables or images.
+      3. Truthfulness — no fabricated experience.
+      4. Overall quality — clear, concise, and compelling.
+
+    If the resume passes all checks, return APPROVED.
+    If it fails any check, return REJECTED with specific, actionable
+    feedback so the Resume Planner can fix it.
+  expected_output: >
+    A verdict: APPROVED or REJECTED.
+    If REJECTED, include a bulleted list of specific issues and
+    suggested improvements.
+  agent: resume_validator
+
+draft_outreach_task:
+  description: >
+    Using the APPROVED tailored resume and the contact information
+    from the scraper, draft a personalised outreach message. The
+    message should:
+      - Be addressed to the specific contact by name.
+      - Reference the specific role and company.
+      - Briefly highlight 2-3 of the user's most relevant
+        qualifications for this role.
+      - Include a clear call to action (e.g. request a brief chat).
+      - Be concise (under 200 words for email, under 300 characters
+        for LinkedIn connection note).
+
+    Produce both an email version and a LinkedIn message version.
+  expected_output: >
+    Two versions of the outreach message:
+    1. EMAIL — subject line + body.
+    2. LINKEDIN — connection note.
+  agent: outreach_applier
+
+validate_message_task:
+  description: >
+    Review the drafted outreach messages (email and LinkedIn) for:
+      1. Professional tone — polite, confident, not pushy.
+      2. Grammar and spelling — zero errors.
+      3. Personalisation — specific to the contact, role, and company.
+      4. Accuracy — claims match the tailored resume.
+      5. Length — email under 200 words, LinkedIn note under 300 chars.
+
+    If both messages pass, return APPROVED.
+    If either fails, return REJECTED with specific feedback.
+  expected_output: >
+    A verdict: APPROVED or REJECTED.
+    If REJECTED, include specific issues and suggested fixes for each
+    message version.
+  agent: message_validator
+
+notify_and_send_task:
+  description: >
+    Send the APPROVED outreach messages to the user at {user_whatsapp}
+    via WhatsApp for final human review. Include:
+      - The target company and role.
+      - The contact name and channel (email / LinkedIn).
+      - The full draft message.
+
+    Wait for the user's response:
+      - If the user replies APPROVE — dispatch the message via the
+        appropriate channel (email or LinkedIn).
+      - If the user replies DENY — log the rejection and do not send.
+  expected_output: >
+    A dispatch report: for each job, whether the message was SENT or
+    DENIED by the user, along with delivery confirmation if sent.
+  agent: notification_agent
